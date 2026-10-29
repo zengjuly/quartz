@@ -126,6 +126,16 @@
   z-index: calc(var(--search-z-index, 999) + 2);
 }
 @media (max-width: 800px) {
+  /* 移动端聚焦放大：输入框本身变大（更大字号 + 更大内边距），
+     与桌面端 focus-within 展开态呼应；transition 平滑过渡避免导航栏跳动。
+     font-size 提到 1.2em（>16px）同时抑制 iOS 聚焦自动 zoom。 */
+  .vector-search > input.search-bar {
+    transition: font-size 0.15s ease, padding 0.15s ease;
+  }
+  .vector-search > input.search-bar:focus {
+    font-size: 1.2em;
+    padding: 0.55em 2.1em 0.55em 0.9em;
+  }
   /* 移动端：结果面板真正全屏（顶部 8vh 留给导航栏输入框），可滚动 */
   .vector-search > .vector-results:not(:empty) {
     position: fixed;
