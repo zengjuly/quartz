@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - v5 # 对应您当前正在使用的 v5 分支
+  workflow_dispatch:
+  
   repository_dispatch:
     types: [vault_update] # 响应来自 obsdata 的远程唤醒信号
 
