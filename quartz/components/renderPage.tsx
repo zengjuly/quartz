@@ -72,7 +72,80 @@ export function pageResources(
   })
 
   const contentIndexPath = joinSegments(baseDir, "static/contentIndex.json")
-  const contentIndexScript = `const fetchData = fetch("${contentIndexPath}").then(data => data.json())`
+  const ciIndexPath = joinSegments(baseDir, "static/ci")
+  // Lazy, chunked contentIndex loader. Reads a tiny manifest first, reuses a
+  // sessionStorage copy on repeat loads (zero shard downloads), otherwise
+  // fetches versioned shards concurrently and merges them. Falls back to the
+  // original single contentIndex.json. See tools/split_content_index.py.
+  const contentIndexScript = `const fetchData = (() => {
+  let ciBase = "${ciIndexPath}";
+  if (!ciBase.endsWith("/")) ciBase = ciBase + "/";
+  const manifestUrl = ciBase + "manifest.json";
+  const full = "${contentIndexPath}";
+  const KEY = "__quartz_ci_v1__";
+  let promise = null;
+
+  async function realLoad() {
+    let manifest = null;
+    try {
+      const r = await fetch(manifestUrl, { cache: "no-cache" });
+      if (r.ok) manifest = await r.json();
+    } catch (_) {}
+
+    if (manifest && Array.isArray(manifest.shards)) {
+      // session cache hit -> zero shard downloads, only the tiny manifest
+      try {
+        const cached = sessionStorage.getItem(KEY);
+        if (cached) {
+          const obj = JSON.parse(cached);
+          if (obj && obj.v === manifest.version) {
+            window.__ciStats = { version: manifest.version, from: "session", shards: manifest.shards.length };
+            return obj.d;
+          }
+        }
+      } catch (_) {}
+
+      try {
+        const parts = await Promise.all(
+          manifest.shards.map((s) =>
+            fetch(ciBase + s.file).then((r) => {
+              if (!r.ok) throw new Error("shard " + s.file + " HTTP " + r.status);
+              return r.json();
+            }),
+          ),
+        );
+        const index = Object.assign({}, ...parts);
+        try {
+          sessionStorage.setItem(KEY, JSON.stringify({ v: manifest.version, d: index }));
+        } catch (_) {}
+        window.__ciStats = { version: manifest.version, from: "shards", shards: manifest.shards.length };
+        return index;
+      } catch (e) {
+        console.warn("[contentIndex] shard load failed, using full index", e);
+      }
+    }
+
+    window.__ciStats = { from: "full" };
+    const r = await fetch(full);
+    if (!r.ok) throw new Error("contentIndex HTTP " + r.status);
+    return r.json();
+  }
+
+  function load() {
+    if (!promise) promise = realLoad();
+    return promise;
+  }
+
+  // Thenable: awaited by search / explorer / graph / backlinks. Created lazily
+  // on first access so pages that never need the index download nothing.
+  return {
+    then(a, b) { return load().then(a, b); },
+    catch(b) { return load().catch(b); },
+    finally(f) { return load().finally(f); },
+    [Symbol.toStringTag]: "Promise",
+  };
+})()
+`
 
   const resources: StaticResources = {
     css: [

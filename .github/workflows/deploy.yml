@@ -48,6 +48,15 @@ jobs:
         run: |
           cd quartz-app
           npx quartz build
+
+      # Split the (already content-free) contentIndex.json into versioned
+      # per-directory shards + a tiny manifest. The full file is kept for
+      # fallback. Frontend loader reads the manifest and fetches shards lazily.
+      - name: Split Content Index Into Shards
+        run: |
+          cd quartz-app
+          python3 tools/split_content_index.py public/static/contentIndex.json
+          test -f public/static/ci/manifest.json
       # 【完美修复版】精准清洗 HTML 标签属性，杜绝破坏底部 JS 混淆脚本
       - name: Normalize Dynamic Component IDs
         run: |

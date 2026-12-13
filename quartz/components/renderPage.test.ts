@@ -315,6 +315,15 @@ describe("pageResources", () => {
       inlineJs.script.includes("/quartz/static/contentIndex.json"),
       `expected contentIndex fetch to include /quartz/ prefix, got: ${inlineJs.script}`,
     )
+    // chunked lazy loader points to versioned shards manifest under baseDir
+    assert.ok(
+      inlineJs.script.includes("/quartz/static/ci"),
+      `expected chunked contentIndex loader path to include /quartz/ prefix`,
+    )
+    assert.ok(
+      inlineJs.script.includes("manifest.json") && inlineJs.script.includes("sessionStorage"),
+      `expected lazy loader to use manifest + sessionStorage cache`,
+    )
 
     const withoutPrefix = pageResources("." as FullSlug, emptyResources)
     const inlineJsServe = withoutPrefix.js.find((j) => j.contentType === "inline" && "script" in j)
