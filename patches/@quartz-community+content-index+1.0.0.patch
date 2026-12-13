@@ -1,8 +1,16 @@
 diff --git a/node_modules/@quartz-community/content-index/dist/index.js b/node_modules/@quartz-community/content-index/dist/index.js
-index 5f7d374..dee626c 100644
+index 5f7d374..986523d 100644
 --- a/node_modules/@quartz-community/content-index/dist/index.js
 +++ b/node_modules/@quartz-community/content-index/dist/index.js
-@@ -2280,7 +2280,7 @@ function generateSiteMap(cfg, idx) {
+@@ -2266,6 +2266,7 @@
+   rssFullHtml: false,
+   rssSlug: "index",
+   includeEmptyFiles: true,
++  includeContent: false,
+   rssRecentNotesText: "Recent notes",
+   rssLastFewNotesText: (count) => `Last ${count} notes`
+ };
+@@ -2280,7 +2281,7 @@
    const base = cfg.baseUrl ?? "";
    const createURLEntry = (slug2, content) => `<url>
      <loc>https://${joinSegments(base, encodeURI(slug2))}</loc>
@@ -11,7 +19,7 @@ index 5f7d374..dee626c 100644
    </url>`;
    const urls = Array.from(idx).map(([slug2, content]) => createURLEntry(simplifySlug(slug2), content)).join("");
    return `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${urls}</urlset>`;
-@@ -2295,7 +2295,7 @@ function generateRSSFeed(cfg, idx, options, limit) {
+@@ -2295,7 +2296,7 @@
      <link>https://${joinSegments(base, encodeURI(slug2))}</link>
      <guid>https://${joinSegments(base, encodeURI(slug2))}</guid>
      <description><![CDATA[ ${content.richContent ?? content.description} ]]></description>
@@ -20,7 +28,7 @@ index 5f7d374..dee626c 100644
    </item>`;
    const items = Array.from(idx).sort(([_2, f1], [__, f2]) => {
      if (f1.date && f2.date) {
-@@ -2328,7 +2328,7 @@ var ContentIndex = (opts) => {
+@@ -2328,7 +2329,7 @@
        const data = file.data ?? {};
        if (data.unlisted === true) continue;
        const slug2 = data.slug;
@@ -29,3 +37,11 @@ index 5f7d374..dee626c 100644
        const text2 = data.text;
        if (options.includeEmptyFiles || text2 && text2 !== "") {
          const frontmatter = data.frontmatter ?? {};
+@@ -2372,6 +2373,7 @@
+       Array.from(linkIndex).map(([slug2, content2]) => {
+         delete content2.description;
+         delete content2.date;
++        if (!options.includeContent) delete content2.content;
+         return [slug2, content2];
+       })
+     );

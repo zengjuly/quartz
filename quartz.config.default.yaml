@@ -119,6 +119,10 @@ plugins:
     options:
       enableSiteMap: true
       enableRSS: true
+      # O1 瘦身：默认不把整篇正文写进 contentIndex.json。
+      # 搜索/图谱/目录只需要 slug/title/links/tags；全文检索由向量搜索 /api/search 承担。
+      # 如需恢复旧行为（整篇正文进索引），改为 true。
+      includeContent: false
   - source: "@quartz-community/favicon"
     enabled: true
   - source: "@quartz-community/og-image"

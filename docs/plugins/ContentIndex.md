@@ -24,6 +24,7 @@ This plugin accepts the following configuration options:
 - `rssFullHtml`: If `true`, the RSS feed includes the full rendered HTML content of each page. Defaults to `false`.
 - `rssSlug`: Slug to the generated RSS feed XML file. Defaults to `"index"`.
 - `includeEmptyFiles`: If `true` (default), content files with no body text are included in the generated index and resources.
+- `includeContent`: If `false` (default in this fork), the generated `contentIndex.json` omits the full note body (`content`) and keeps only `slug`, `filePath`, `title`, `links`, and `tags`. This reduces the file from tens of megabytes to a few megabytes on large vaults. Set it to `true` to restore the upstream behaviour where the full body is embedded. Full-text lookup should use the vector search endpoint (`/api/search`) when this option is `false`.
 
 ## API
 
